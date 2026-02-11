@@ -1,14 +1,21 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
-const Registration = () => {
+function Registration() {
+
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({
-    username: "",
+    name: "",
     email: "",
     password: "",
     confirmPassword: "",
+    gender: "",
+    dob: "",
+    phone: "",
+    address: "",
   });
-
-  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     setForm({
@@ -17,116 +24,132 @@ const Registration = () => {
     });
   };
 
-  const validate = () => {
-    let newErrors = {};
-
-    if (!form.username.trim()) {
-      newErrors.username = "Username is required";
-    }
-
-    if (!form.email.trim()) {
-      newErrors.email = "Email is required";
-    }
-
-    if (!form.password) {
-      newErrors.password = "Password is required";
-    } else if (form.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
-    }
-
-    if (form.confirmPassword !== form.password) {
-      newErrors.confirmPassword = "Passwords do not match";
-    }
-
-    return newErrors;
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const validationErrors = validate();
-    setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length === 0) {
-      console.log("Registered User:", form);
-      alert("Registration Successful!");
-      setForm({
-        username: "",
-        email: "",
-        password: "",
-        confirmPassword: "",
-      });
+    // Password validation
+    if (form.password !== form.confirmPassword) {
+      alert("Passwords do not match!");
+      return;
     }
+
+    // Save to backend
+    axios.post("http://localhost:3001/users", form)
+      .then(() => {
+        alert("Registration Successful!");
+
+        // Reset form
+        setForm({
+          name: "",
+          email: "",
+          password: "",
+          confirmPassword: "",
+          gender: "",
+          dob: "",
+          phone: "",
+          address: "",
+        });
+
+        // Redirect to login
+        navigate("/login");
+      })
+      .catch((error) => {
+        console.log("Error:", error);
+      });
   };
 
   return (
-    <div style={styles.container}>
-      <h2>Register</h2>
+    <>
+      <h2>Registration Form</h2>
 
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <input
-          type="text"
-          name="username"
-          placeholder="Username"
-          value={form.username}
-          onChange={handleChange}
-        />
-        {errors.username && <span style={styles.error}>{errors.username}</span>}
+      <form onSubmit={handleSubmit}>
+        <label>Name</label><br />
+        <input 
+          type="text" 
+          name="name" 
+          value={form.name}
+          onChange={handleChange} 
+          required
+        /><br /><br />
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
+        <label>Email</label><br />
+        <input 
+          type="email" 
+          name="email" 
           value={form.email}
-          onChange={handleChange}
-        />
-        {errors.email && <span style={styles.error}>{errors.email}</span>}
+          onChange={handleChange} 
+          required
+        /><br /><br />
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
+        <label>Password</label><br />
+        <input 
+          type="password" 
+          name="password" 
           value={form.password}
-          onChange={handleChange}
-        />
-        {errors.password && <span style={styles.error}>{errors.password}</span>}
+          onChange={handleChange} 
+          required
+        /><br /><br />
 
-        <input
-          type="password"
-          name="confirmPassword"
-          placeholder="Confirm Password"
+        <label>Confirm Password</label><br />
+        <input 
+          type="password" 
+          name="confirmPassword" 
           value={form.confirmPassword}
+          onChange={handleChange} 
+          required
+        /><br /><br />
+
+        <label>Gender</label><br />
+        <input 
+          type="radio" 
+          name="gender" 
+          value="Male" 
+          onChange={handleChange} 
+          required
+        /> Male
+        <br />
+        <input 
+          type="radio" 
+          name="gender" 
+          value="Female" 
+          onChange={handleChange} 
+        /> Female
+        <br /><br />
+
+        <label>Date of Birth</label><br />
+        <input 
+          type="date" 
+          name="dob" 
+          value={form.dob}
+          onChange={handleChange} 
+          required
+        /><br /><br />
+
+        <label>Phone Number</label><br />
+        <input 
+          type="text" 
+          name="phone" 
+          value={form.phone}
+          onChange={handleChange} 
+          required
+        /><br /><br />
+
+        <label>Address</label><br />
+        <textarea 
+          name="address" 
+          value={form.address}
           onChange={handleChange}
-        />
-        {errors.confirmPassword && (
-          <span style={styles.error}>{errors.confirmPassword}</span>
-        )}
+          required
+        ></textarea><br /><br />
 
-        <button type="submit">Create Account</button>
+        <button type="submit">Register</button>
       </form>
-    </div>
-  );
-};
 
-const styles = {
-  container: {
-    maxWidth: "400px",
-    margin: "40px auto",
-    padding: "20px",
-    border: "1px solid #ccc",
-    borderRadius: "8px",
-    textAlign: "center",
-  },
-  form: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-  },
-  error: {
-    color: "red",
-    fontSize: "12px",
-    textAlign: "left",
-  },
-};
+      <p>
+        Already registered? <Link to="/login">Login</Link>
+      </p>
+    </>
+  );
+}
 
 export default Registration;

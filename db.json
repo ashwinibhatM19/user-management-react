@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "name": "Chintu",
+      "username": "chintu_01",
+      "email": "chintu01@gmail.com",
+      "phone": "9855987564",
+      "city": "Mumbai",
+      "company": "Infosys",
+      "id": 1
+    },
+    {
+      "name": "Moni",
+      "username": "moni04",
+      "email": "moni@gmail.com",
+      "phone": "7557274832",
+      "city": "Manglore",
+      "company": "Capgemini",
+      "id": 2
+    }
+  ]
+}
